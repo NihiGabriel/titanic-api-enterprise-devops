@@ -12,9 +12,9 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - FLASK_ENV=development
-      - PORT=8000
-      - DATABASE_URL=postgresql://postgres:postgres@db:5432/titanic
+      - FLASK_ENV=${FLASK_ENV}
+      - PORT=${PORT}
+      - DATABASE_URL=${DATABASE_URL}
     depends_on:
       db:
         condition: service_healthy
@@ -24,9 +24,9 @@ services:
     # Alpine is much smaller, keeping your project "lean"
     image: postgres:15-alpine
     environment:
-      - POSTGRES_DB=titanic
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
