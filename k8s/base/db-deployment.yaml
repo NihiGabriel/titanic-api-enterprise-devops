@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:15-alpine
+          ports:
+            - containerPort: 5432
+          # NEW: Resource management to prevent noisy neighbors
+          resources:
+            requests:
+              cpu: "250m"      # Guaranteed minimum (0.25 core)
+              memory: "256Mi"  # Guaranteed minimum RAM
+            limits:
+              cpu: "500m"      # Maximum allowed CPU
+              memory: "512Mi"  # Hard cap for RAM (Pod kills if exceeded)
+          envFrom:
+            - secretRef:
+                name: titanic-secret
+          volumeMounts:
+            - mountPath: /var/lib/postgresql/data
+              name: postgres-storage
+      volumes:
+        - name: postgres-storage
+          persistentVolumeClaim:
+            claimName: postgres-pvc
