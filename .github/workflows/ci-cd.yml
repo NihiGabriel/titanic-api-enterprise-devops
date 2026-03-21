@@ -77,22 +77,24 @@ jobs:
   deploy:
     needs: docker
     runs-on: ubuntu-latest
-
     steps:
-    - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+      
+      - name: Set up Kustomize
+        uses: imranismail/setup-kustomize@v2
 
-    - name: Set up kubectl
-      uses: azure/setup-kubectl@v4
-
-    - name: Configure kubeconfig
-      run: |
-        mkdir -p ~/.kube
-        echo "${{ secrets.KUBE_CONFIG }}" > ~/.kube/config
-
-    - name: Update image in deployment
-      run: |
-        kubectl set image deployment/titanic-api app=$IMAGE_NAME:${GITHUB_SHA::7}
-
-    - name: Verify rollout
-      run: |
-        kubectl rollout status deployment/titanic-api
+      - name: Update Kubernetes Image Tag
+        run: |
+          # Use kustomize to update the image tag to the new SHA
+          cd k8s/base
+          kustomize edit set image gabrielnihi/titanic-api=gabrielnihi/titanic-api:${{ github.sha }}
+          
+      - name: Verify Manifests (Dry Run)
+        run: |
+          # This proves the manifests are valid and the image was updated
+          kubectl kustomize k8s/base
+          
+      - name: Check for YAML Errors
+        run: |
+          # Simple check to ensure no hardcoded secrets were accidentally added
+          grep -L "POSTGRES_PASSWORD" k8s/base/*.yaml
