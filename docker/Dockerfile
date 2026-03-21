@@ -3,6 +3,8 @@ FROM python:3.11-slim AS builder
 WORKDIR /app
 RUN apt-get update && apt-get install -y gcc libpq-dev
 # We point to ../app/ because the Dockerfile is inside /docker
+# FIX: Explicitly upgrade pip and core build tools to bypass CVEs
+RUN pip install --no-cache-dir --upgrade pip setuptools wheel
 COPY app/requirements.txt .
 RUN pip install --user --no-cache-dir -r requirements.txt
 
