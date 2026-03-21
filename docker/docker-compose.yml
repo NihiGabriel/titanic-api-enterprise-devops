@@ -6,7 +6,7 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - FLASK_ENV=${FLASK_ENV}
+      - FLASK_ENV=development
       - PORT=${PORT}
       - DATABASE_URL=${DATABASE_URL}
     depends_on:

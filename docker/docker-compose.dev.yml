@@ -5,28 +5,22 @@ services:
     build:
       context: ..
       dockerfile: docker/Dockerfile
-    # This command triggers Flask's internal reloader (hot-reload)
     command: python app.py 
     volumes:
       - ../app:/home/appuser/app
     ports:
       - "8000:8000"
-    environment:
-      - FLASK_ENV=${FLASK_ENV}
-      - PORT=${PORT}
-      - DATABASE_URL=${DATABASE_URL}
+    env_file:
+      - ../.env # This connects your variables
     depends_on:
       db:
         condition: service_healthy
     restart: always
 
   db:
-    # Alpine is much smaller, keeping your project "lean"
     image: postgres:15-alpine
-    environment:
-      - POSTGRES_DB=${POSTGRES_DB}
-      - POSTGRES_USER=${POSTGRES_USER}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    env_file:
+      - ../.env
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
