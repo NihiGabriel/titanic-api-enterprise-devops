@@ -4,3 +4,5 @@ gunicorn>=21.2.0
 # Explicitly pin these to resolve the Trivy HIGH CVEs
 wheel>=0.46.2
 jaraco.context>=6.1.0
+prometheus-flask-exporter
+prometheus_client

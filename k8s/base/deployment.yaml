@@ -19,17 +19,17 @@ spec:
     spec:
       containers:
         - name: app
-          image: gabrielnihi/titanic-api:initial # CI/CD will update this tag
+          image: titanic-api:latest # CI/CD will update this tag
           imagePullPolicy: IfNotPresent 
           ports:
             - containerPort: 8000
           resources:
             requests:
-              cpu: "100m"
-              memory: "128Mi"
+              cpu: "50m"      
+              memory: "64Mi"  
             limits:
-              cpu: "300m"
-              memory: "256Mi"
+              cpu: "200m"
+              memory: "128Mi"
           env:
             - name: DATABASE_URL
               value: "postgresql://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@postgres:5432/$(POSTGRES_DB)"

@@ -28,8 +28,23 @@ def index():
 # prometheus_flask_exporter handles 'flask_http_request_total' 
 # and 'flask_http_request_duration_seconds' out of the box.
 
+def wait_for_db():
+    retries = 5
+    while retries > 0:
+        try:
+            # Try connecting using your env var
+            conn = psycopg2.connect(os.environ.get('DATABASE_URL'))
+            conn.close()
+            return True
+        except:
+            print("Waiting for database...")
+            time.sleep(5)
+            retries -= 1
+    return False
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8000))
     # In Dev, debug=True is helpful for hot-reload
     debug_mode = os.environ.get("FLASK_ENV") == "development"
+    wait_for_db()
     app.run(host='0.0.0.0', port=port, debug=debug_mode)
